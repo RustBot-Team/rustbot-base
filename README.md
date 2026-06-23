@@ -1,0 +1,2 @@
+# RustBot
+ friendly group bot 

@@ -2,16 +2,21 @@ import logging
 import asyncio
 from datetime import datetime as dt
 import pytz
-from telegram import Update
+from telegram import ( 
+    Update,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+)
 from telegram.ext import (
     ApplicationBuilder,
     CommandHandler,
     ContextTypes,
-    ChatMemberHandler,
-    CallbackContext,
+    CallbackQueryHandler,
 )
 import app
 from app.config import BOT_TOKEN, WEBHOOK_URL, ADMIN_GROUP, PORT
+# As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo. 
+from app.messages import WELCOME, ABOUT, RULES, ADMINS
 
 
 # logger ajuda a debugar o bot, caso queira desativar, basta comentar a linha acima e descomentar a linha abaixo
@@ -23,9 +28,17 @@ logger = logging.getLogger(__name__)
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "Boas vindas e obrigado por se interessar a entrar em nosso grupo! O Lasanha Furs é um grupo de furries fãs de cultura automotiva e/ou automobilismo do Brasil(18+).\n\n"
 
+    keyboard = [
+        [InlineKeyboardButton("🚗 Entrar no Grupo", callback_data="join_group")],
+        [InlineKeyboardButton("📖 Sobre o Grupo", callback_data="about_group")],
+        [InlineKeyboardButton("📜 Regras do Grupo", callback_data="rules_group")],
+        [InlineKeyboardButton("👮 Administradores", callback_data="admins_group")],
+    ]
+
+    await update.message.reply_text(
+        WELCOME,
+        reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
 
@@ -45,10 +58,31 @@ def main():
     if not WEBHOOK_URL:
         raise RuntimeError("WEBHOOK_URL não está definido.")
 
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    query = update.callback_query
+    await query.answer()
+
+    match query.data:
+
+        #case "join_group":
+            #await start_guardian_flow(update, context)
+
+        case "about_group":
+            await query.message.reply_text(ABOUT)
+
+        case "rules_group":
+            await query.message.reply_text(RULES)
+
+        case "admins_group":
+            await query.message.reply_text(ADMINS)
+
     app = ApplicationBuilder().token(BOT_TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("Ping", Ping))
+    app.add_handler(CallbackQueryHandler(button_handler))
+
 
     webhook_path = f"/webhook/{BOT_TOKEN}"
     webhook_url = f"{WEBHOOK_URL}{webhook_path}"

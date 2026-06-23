@@ -11,7 +11,7 @@ O Lasanha Furs é uma comunidade furry brasileira voltada para pessoas que gosta
 
 O grupo surgiu da ideia de reunir furries que compartilham essa paixão em um ambiente amigável para conversar, trocar experiências, compartilhar projetos e organizar encontros.
 
-Essa é a segunda iteração do grupo, infelizmente o nosso grupo original (chamado de GaragemFur BR) foi perdido durante um ataque a um dos administradores, o que levou a queda do grupo.
+Essa é a segunda iteração do grupo, infelizmente o nosso grupo original (chamado de GaragemFur BR) foi perdido durante um cyberataque a um dos administradores, o que levou a queda do grupo.
 """
 
 RULES = """

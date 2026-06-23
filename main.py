@@ -13,13 +13,12 @@ from telegram.ext import (
     ContextTypes,
     CallbackQueryHandler,
 )
-import app
 from app.config import BOT_TOKEN, WEBHOOK_URL, ADMIN_GROUP, PORT
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo. 
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
+from app.modules.guardian import start_guardian_flow
 
-
-# logger ajuda a debugar o bot, caso queira desativar, basta comentar a linha acima e descomentar a linha abaixo
+# logger ajuda a debugar o bot, caso queira desativar, basta comentar as linhas abaixo
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO,
@@ -48,7 +47,6 @@ async def Ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         f"Bot está online, Data: {now.strftime('%d/%m/%Y %H:%M')} (Horário de Brasília). Versão atual do bot é 1.0A"
     )
-
 
 # debuga possíveis ausências de variáveis de ambiente
 def main():
@@ -82,6 +80,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("Ping", Ping))
     app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(CommandHandler("join", start_guardian_flow))
 
 
     webhook_path = f"/webhook/{BOT_TOKEN}"

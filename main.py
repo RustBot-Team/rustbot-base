@@ -24,7 +24,8 @@ logger = logging.getLogger(__name__)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "Boas vindas e obrigado por se interessar a entrar em nosso grupo! O Lasanha Furs é um grupo de furries fãs de cultura automotiva e/ou automobilismo do Brasil(18+)."
+        "Boas vindas e obrigado por se interessar a entrar em nosso grupo! O Lasanha Furs é um grupo de furries fãs de cultura automotiva e/ou automobilismo do Brasil(18+).\n\n"
+
     )
 
 
@@ -33,15 +34,6 @@ async def Ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
     now = dt.now(tz)
     await update.message.reply_text(
         f"Bot está online, Data: {now.strftime('%d/%m/%Y %H:%M')} (Horário de Brasília). Versão atual do bot é 1.0A"
-    )
-
-
-async def Privacy(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "� *Política de Privacidade*\n\n"
-        "Este bot coleta informações mínimas para funcionar corretamente, como IDs de usuário e mensagens enviadas. As informações coletadas são utilizadas apenas para fins operacionais e não são compartilhadas com terceiros.\n\n"
-        "Ao utilizar o bot, você concorda com esta política de privacidade. \n\n"
-        "https://telegram.org/privacy/br#6-mensagens-de-bot \n\n"
     )
 
 
@@ -57,7 +49,6 @@ def main():
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("Ping", Ping))
-    app.add_handler(CommandHandler("Privacy", Privacy))
 
     webhook_path = f"/webhook/{BOT_TOKEN}"
     webhook_url = f"{WEBHOOK_URL}{webhook_path}"

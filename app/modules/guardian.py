@@ -6,22 +6,22 @@ from telegram.ext import (
     ) 
 import json
 
-DOOMLIST = "/data/doomlist.json"
+USERLIST = "/data/userlist.json"
 
 # Valida se o json existe, caso não exista cria um json vazio
 def load_data():
-    if not os.path.exists(DOOMLIST):
-        os.makedirs(os.path.dirname(DOOMLIST), exist_ok=True)
-        with open(DOOMLIST, "w", encoding="utf-8") as f:
+    if not os.path.exists(USERLIST):
+        os.makedirs(os.path.dirname(USERLIST), exist_ok=True)
+        with open(USERLIST, "w", encoding="utf-8") as f:
             json.dump({}, f)
         return {}
-    with open(DOOMLIST, "r", encoding="utf-8") as f:
+    with open(USERLIST, "r", encoding="utf-8") as f:
         content = f.read().strip()
         if not content:
             return {}
         return json.loads(content)  
 def save_data(data):
-    with open(DOOMLIST, "w", encoding="utf-8") as f:
+    with open(USERLIST, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -55,5 +55,26 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup = InlineKeyboardMarkup(options)
         await context.bot.send_message(group_data[group_name]["modChatId"], f"{update.effective_user.first_name} ({update.effective_user.name}) wants to join {group_name}.", reply_markup=reply_markup)
         group_data[group_name]["pendingMembers"].append(user_id)
-        json.dump(group_data, open("groupData.json", "w"), indent=4)
+        save_data(group_data)
         return
+
+    
+async def button(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    groupData = load_data()
+    query = update.callback_query
+    await query.answer()
+    await query.edit_message_text(f"{query.message.text}\n{query.from_user.first_name} choose {query.data.split('?')[1]}")
+    query_data = query.data.split(':')
+    if query_data[0] == "joinRequest":
+        user = int(query_data[1])
+        group_name = query_data[2].split('?')[0]
+        if query.data.split('?')[1] == "Yay":
+            link = await context.bot.create_chat_invite_link(groupData[group_name]["chatId"], member_limit=1)
+            await context.bot.send_message(user, f"Your request to join {group_name} has been approved! Here is your invite link: {link.invite_link}")
+            groupData[group_name]["pendingMembers"].remove(user)
+            json.dump(groupData, open("groupData.json", "w"), indent=4)
+        else:
+            await context.bot.send_message(user, f"Your request to join {group_name} has been denied.")
+            groupData[group_name]["deniedUsers"].append(user)
+            groupData[group_name]["pendingMembers"].remove(user)
+            json.dump(groupData, open("groupData.json", "w"), indent=4)

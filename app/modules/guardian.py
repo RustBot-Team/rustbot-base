@@ -5,7 +5,8 @@ from app.config import GROUP_ID, ADMIN_GROUP_ID
 async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user_id = update.effective_user.id
-    group_name = await context.bot.get_chat(GROUP_ID).title
+    group_data = await context.bot.get_chat(GROUP_ID)
+    group_name = group_data.title
     membership = await context.bot.get_chat_member(GROUP_ID, user_id)
 
     if membership.status not in ["left", "kicked"]:
@@ -44,8 +45,9 @@ async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_action = query.split(':')[0]
     adm_response = query.split('?')[1]
     user_id = int(query.split(':')[1].split('?')[0])
-    group_name = await context.bot.get_chat(GROUP_ID).title
-    
+    group_data = await context.bot.get_chat(GROUP_ID)
+    group_name = group_data.title
+
     await query.edit_message_text(
         f"{query.message.text}\n{query.from_user.first_name} escolheu {adm_response}"
     )

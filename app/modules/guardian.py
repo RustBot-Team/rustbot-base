@@ -54,9 +54,13 @@ async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
         link = await context.bot.create_chat_invite_link(
             GROUP_ID, member_limit=1
         )
+        keyboard = [
+            [InlineKeyboardButton("Clique aqui para entrar no grupo", url=link.invite_link)]
+        ]
         await context.bot.send_message(
             user_id,
-            f"Você foi aprovado para entrar no grupo {group_name}! Só clicar no seguinte link: {link.invite_link}",
+            f"Você foi aprovado para entrar no grupo {group_name}!",
+            reply_markup=InlineKeyboardMarkup(keyboard)
         )
     else:
         await context.bot.send_message(

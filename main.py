@@ -30,10 +30,10 @@ logger = logging.getLogger(__name__)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     keyboard = [
-        [InlineKeyboardButton("🚗 Entrar no Grupo", callback_data="1join_group")],
-        [InlineKeyboardButton("📖 Sobre o Grupo", callback_data="1about_group")],
-        [InlineKeyboardButton("📜 Regras do Grupo", callback_data="1rules_group")],
-        [InlineKeyboardButton("👮 Administradores", callback_data="1admins_group")],
+        [InlineKeyboardButton("🚗 Entrar no Grupo", callback_data="join_group")],
+        [InlineKeyboardButton("📖 Sobre o Grupo", callback_data="about_group")],
+        [InlineKeyboardButton("📜 Regras do Grupo", callback_data="rules_group")],
+        [InlineKeyboardButton("👮 Administradores", callback_data="admins_group")],
     ]
 
     await update.message.reply_text(
@@ -55,16 +55,16 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     match query.data:
 
-        case "1join_group":
+        case "join_group":
             await join(update, context)
 
-        case "1about_group":
+        case "about_group":
             await query.message.reply_text(ABOUT)
 
-        case "1rules_group":
+        case "rules_group":
             await query.message.reply_text(RULES)
 
-        case "1admins_group":
+        case "admins_group":
             await query.message.reply_text(ADMINS)
 
 def main():
@@ -74,8 +74,8 @@ def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
     app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
-    app.add_handler(CallbackQueryHandler(button_handler, "1"))
-    app.add_handler(CallbackQueryHandler(adm_button, "2"))
+    app.add_handler(CallbackQueryHandler(button_handler, r"[a-z]"))
+    app.add_handler(CallbackQueryHandler(adm_button, r"\d"))
 
     if not WEBHOOK_URL:
         logger.warning("Polling mode.")

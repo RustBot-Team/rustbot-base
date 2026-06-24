@@ -24,10 +24,10 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
         options = [
             [
                 InlineKeyboardButton(
-                    "Yay", callback_data=f"2joinRequest:{user_id}?Yay"
+                    "Yay", callback_data=f"{user_id}?Yay"
                 ),
                 InlineKeyboardButton(
-                    "Nay", callback_data=f"2joinRequest:{user_id}?Nay"
+                    "Nay", callback_data=f"{user_id}?Nay"
                 ),
             ],
         ]
@@ -42,26 +42,24 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    user_action = query.split(':')[0]
-    adm_response = query.split('?')[1]
-    user_id = int(query.split(':')[1].split('?')[0])
+    user_id = int(query.data.split('?')[0])
+    adm_response = query.data.split('?')[1]
     group_data = await context.bot.get_chat(GROUP_ID)
     group_name = group_data.title
 
     await query.edit_message_text(
         f"{query.message.text}\n{query.from_user.first_name} escolheu {adm_response}"
     )
-    if user_action == "joinRequest":
-        if adm_response == "Yay":
-            link = await context.bot.create_chat_invite_link(
-                GROUP_ID, member_limit=1
-            )
-            await context.bot.send_message(
-                user_id,
-                f"Você foi aprovado para entrar no grupo {group_name}! Só clicar no seguinte link: {link.invite_link}",
-            )
-        else:
-            await context.bot.send_message(
-                user_id,
-                f"Seu pedido para entrar no grupo {group_name} foi negado.",
-            )
+    if adm_response == "Yay":
+        link = await context.bot.create_chat_invite_link(
+            GROUP_ID, member_limit=1
+        )
+        await context.bot.send_message(
+            user_id,
+            f"Você foi aprovado para entrar no grupo {group_name}! Só clicar no seguinte link: {link.invite_link}",
+        )
+    else:
+        await context.bot.send_message(
+            user_id,
+            f"Seu pedido para entrar no grupo {group_name} foi negado.",
+        )

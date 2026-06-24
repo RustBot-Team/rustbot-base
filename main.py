@@ -12,11 +12,12 @@ from telegram.ext import (
     CommandHandler,
     ContextTypes,
     CallbackQueryHandler,
+    filters
 )
-from app.config import BOT_TOKEN, WEBHOOK_URL, ADMIN_GROUP, PORT
+from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo. 
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
-from app.modules.guardian import start_guardian_flow
+from app.modules.guardian import adm_button, join
 
 # logger ajuda a debugar o bot, caso queira desativar, basta comentar as linhas abaixo
 logging.basicConfig(
@@ -29,10 +30,10 @@ logger = logging.getLogger(__name__)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     keyboard = [
-        [InlineKeyboardButton("🚗 Entrar no Grupo", callback_data="join_group")],
-        [InlineKeyboardButton("📖 Sobre o Grupo", callback_data="about_group")],
-        [InlineKeyboardButton("📜 Regras do Grupo", callback_data="rules_group")],
-        [InlineKeyboardButton("👮 Administradores", callback_data="admins_group")],
+        [InlineKeyboardButton("🚗 Entrar no Grupo", callback_data="1join_group")],
+        [InlineKeyboardButton("📖 Sobre o Grupo", callback_data="1about_group")],
+        [InlineKeyboardButton("📜 Regras do Grupo", callback_data="1rules_group")],
+        [InlineKeyboardButton("👮 Administradores", callback_data="1admins_group")],
     ]
 
     await update.message.reply_text(
@@ -40,21 +41,12 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
-
-async def Ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
     tz = pytz.timezone("America/Sao_Paulo")
     now = dt.now(tz)
     await update.message.reply_text(
         f"Bot está online, Data: {now.strftime('%d/%m/%Y %H:%M')} (Horário de Brasília). Versão atual do bot é 1.0A"
     )
-
-# debuga possíveis ausências de variáveis de ambiente
-def main():
-    if not BOT_TOKEN:
-        raise RuntimeError("BOT_TOKEN não está definido.")
-
-    if not WEBHOOK_URL:
-        raise RuntimeError("WEBHOOK_URL não está definido.")
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -63,26 +55,32 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     match query.data:
 
-        #case "join_group":
-            #await start_guardian_flow(update, context)
+        case "1join_group":
+            await join(update, context)
 
-        case "about_group":
+        case "1about_group":
             await query.message.reply_text(ABOUT)
 
-        case "rules_group":
+        case "1rules_group":
             await query.message.reply_text(RULES)
 
-        case "admins_group":
+        case "1admins_group":
             await query.message.reply_text(ADMINS)
 
+def main():
+# debuga possíveis ausências de variáveis de ambiente
+    if not BOT_TOKEN:
+        raise RuntimeError("BOT_TOKEN não está definido.")
     app = ApplicationBuilder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
+    app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
+    app.add_handler(CallbackQueryHandler(button_handler, "1"))
+    app.add_handler(CallbackQueryHandler(adm_button, "2"))
 
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("Ping", Ping))
-    app.add_handler(CallbackQueryHandler(button_handler))
-    app.add_handler(CommandHandler("join", start_guardian_flow))
-
-
+    if not WEBHOOK_URL:
+        logger.warning("Polling mode.")
+        app.run_polling()
+        return
     webhook_path = f"/webhook/{BOT_TOKEN}"
     webhook_url = f"{WEBHOOK_URL}{webhook_path}"
 
@@ -97,7 +95,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         url_path=webhook_path,
         webhook_url=webhook_url,
     )
-
 
 if __name__ == "__main__":
     main()

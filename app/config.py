@@ -5,6 +5,6 @@ load_dotenv()
 
 WEBHOOK_URL = os.getenv("WEBHOOK_URL")
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_GROUP = os.getenv("ADMIN_GROUP")
+ADMIN_GROUP_ID = os.getenv("ADMIN_GROUP_ID")
 GROUP_ID = os.getenv("GROUP_ID")
 PORT = os.getenv("PORT")

@@ -53,7 +53,7 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
             InlineKeyboardButton("Nay", callback_data=f"joinRequest:{user_id}:{group_name}?Nay"),
         ],]
         reply_markup = InlineKeyboardMarkup(options)
-        await context.bot.send_message(group_data[group_name]["modChatId"], f"{update.effective_user.first_name} ({update.effective_user.name}) wants to join {group_name}.", reply_markup=reply_markup)
+        await context.bot.send_message(group_data[group_name]["modChatId"], f"{update.effective_user.first_name} ({update.effective_user.name}) quer entrar no LasanhaFurs.", reply_markup=reply_markup)
         group_data[group_name]["pendingMembers"].append(user_id)
         save_data(group_data)
         return
@@ -70,11 +70,11 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE):
         group_name = query_data[2].split('?')[0]
         if query.data.split('?')[1] == "Yay":
             link = await context.bot.create_chat_invite_link(groupData[group_name]["chatId"], member_limit=1)
-            await context.bot.send_message(user, f"Your request to join {group_name} has been approved! Here is your invite link: {link.invite_link}")
+            await context.bot.send_message(user, "Você foi aprovado para entrar no grupo LasanhaFurs! Só clicar no seguinte link: {link.invite_link}")
             groupData[group_name]["pendingMembers"].remove(user)
-            json.dump(groupData, open("groupData.json", "w"), indent=4)
+            save_data(groupData)
         else:
-            await context.bot.send_message(user, f"Your request to join {group_name} has been denied.")
+            await context.bot.send_message(user, "Seu pedido para entrar no grupo LasanhaFurs foi negado. Você pode tentar novamente mais tarde.")
             groupData[group_name]["deniedUsers"].append(user)
             groupData[group_name]["pendingMembers"].remove(user)
-            json.dump(groupData, open("groupData.json", "w"), indent=4)
+            save_data(groupData)

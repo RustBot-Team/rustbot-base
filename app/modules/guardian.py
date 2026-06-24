@@ -5,6 +5,7 @@ from app.config import GROUP_ID, ADMIN_GROUP_ID
 async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user_id = update.effective_user.id
+    group_name = await context.bot.get_chat(GROUP_ID).title
     membership = await context.bot.get_chat_member(GROUP_ID, user_id)
 
     if membership.status not in ["left", "kicked"]:
@@ -32,7 +33,7 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup = InlineKeyboardMarkup(options)
         await context.bot.send_message(
             ADMIN_GROUP_ID,
-            f"{update.effective_user.first_name} ({update.effective_user.name}) quer entrar no Lasanha Furs.",
+            f"{update.effective_user.first_name} ({update.effective_user.name}) quer entrar no {group_name}.",
             reply_markup=reply_markup,
         )
         return
@@ -43,6 +44,8 @@ async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_action = query.split(':')[0]
     adm_response = query.split('?')[1]
     user_id = int(query.split(':')[1].split('?')[0])
+    group_name = await context.bot.get_chat(GROUP_ID).title
+    
     await query.edit_message_text(
         f"{query.message.text}\n{query.from_user.first_name} escolheu {adm_response}"
     )
@@ -53,10 +56,10 @@ async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
             await context.bot.send_message(
                 user_id,
-                f"Você foi aprovado para entrar no grupo Lasanha Furs! Só clicar no seguinte link: {link.invite_link}",
+                f"Você foi aprovado para entrar no grupo {group_name}! Só clicar no seguinte link: {link.invite_link}",
             )
         else:
             await context.bot.send_message(
                 user_id,
-                "Seu pedido para entrar no grupo Lasanha Furs foi negado.",
+                f"Seu pedido para entrar no grupo {group_name} foi negado.",
             )

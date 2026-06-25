@@ -27,7 +27,6 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
      user_id, username, membership.status
     )
 
-
     if membership.status == "kicked":
         await context.bot.send_message(
             user_id, "Você foi banido do grupo e não pode ser reintegrado."
@@ -39,6 +38,7 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return ConversationHandler.END
 
     context.user_data.clear()
+
     #como a api do telegram é burra e imbecil e n consegue desambiguar left de never-joined, vai ficar assim mesmo. 
     # if membership.status == "left":
     #     await context.bot.send_message(
@@ -170,7 +170,10 @@ async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
 def build_join_conversation() -> ConversationHandler:
     text_only = filters.TEXT & ~filters.COMMAND
     return ConversationHandler(
-        entry_points=[CommandHandler("join", join)],
+        entry_points=[
+            CommandHandler("join", join),
+            CallbackQueryHandler(join, pattern="^join_group$"),
+        ],
         states={
             Q1: [MessageHandler(text_only, handle_q1)],
             Q2: [MessageHandler(text_only, handle_q2)],

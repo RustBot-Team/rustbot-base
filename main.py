@@ -2,7 +2,7 @@ import logging
 import asyncio
 from datetime import datetime as dt
 import pytz
-from telegram import ( 
+from telegram import (
     Update,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -12,12 +12,13 @@ from telegram.ext import (
     CommandHandler,
     ContextTypes,
     CallbackQueryHandler,
-    filters
+    filters,
 )
 from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
-# As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo. 
+
+# As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo.
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
-from app.modules.guardian import adm_button, join
+from app.modules.guardian import adm_button, join, build_join_conversation
 
 # logger ajuda a debugar o bot, caso queira desativar, basta comentar as linhas abaixo
 logging.basicConfig(
@@ -41,6 +42,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
+
 async def ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
     tz = pytz.timezone("America/Sao_Paulo")
     now = dt.now(tz)
@@ -48,15 +50,15 @@ async def ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"Bot está online, Data: {now.strftime('%d/%m/%Y %H:%M')} (Horário de Brasília). Versão atual do bot é 1.0A"
     )
 
+
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     query = update.callback_query
     await query.answer()
 
     match query.data:
-
         case "join_group":
-            await join(update, context)
+            pass
 
         case "about_group":
             await query.message.reply_text(ABOUT)
@@ -67,16 +69,18 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         case "admins_group":
             await query.message.reply_text(ADMINS)
 
+
 def main():
-# debuga possíveis ausências de variáveis de ambiente
+    # debuga possíveis ausências de variáveis de ambiente
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN não está definido.")
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
     app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
-    app.add_handler(CallbackQueryHandler(button_handler, r"[a-z]"))
-    app.add_handler(CallbackQueryHandler(adm_button, r"\d"))
-
+    app.add_handler(build_join_conversation())
+    
+    app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))
+    app.add_handler(CallbackQueryHandler(adm_button, pattern=r"^\d+\?(Yay|Nay)$"))
     if not WEBHOOK_URL:
         logger.warning("Polling mode.")
         app.run_polling()
@@ -92,6 +96,7 @@ def main():
         url_path=webhook_path,
         webhook_url=webhook_url,
     )
+
 
 if __name__ == "__main__":
     main()

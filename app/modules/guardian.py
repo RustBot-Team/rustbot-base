@@ -161,11 +161,13 @@ async def adm_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
         join_markup = InlineKeyboardMarkup(join_keyboard)
         sent = await context.bot.send_message(
             user_id,
-            f"🎉 Você foi aprovado para entrar no *{group_name}*!\n"
-            "Clique no botão abaixo — o link é de uso único:",
-            reply_markup=join_markup,
+            f"Você foi aprovado para entrar no grupo {group_name}! Só clicar no botão a seguir: {link.invite_link}",
         )
-
+    else:
+       await context.bot.send_message(
+         user_id,
+        f"Seu pedido para entrar no grupo {group_name} foi negado.",
+        )
 
 def build_join_conversation() -> ConversationHandler:
     text_only = filters.TEXT & ~filters.COMMAND

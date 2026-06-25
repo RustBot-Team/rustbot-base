@@ -2,7 +2,6 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     ContextTypes,
-    ChatMemberHandler,
     ConversationHandler,
     CommandHandler,
     CallbackQueryHandler,
@@ -19,7 +18,6 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     username = update.effective_user.username or "sem username"
     group_data = await context.bot.get_chat(GROUP_ID)
-    group_name = group_data.title
     membership = await context.bot.get_chat_member(GROUP_ID, user_id)
 
     logger.info(
@@ -38,26 +36,6 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return ConversationHandler.END
 
     context.user_data.clear()
-
-    #como a api do telegram é burra e imbecil e n consegue desambiguar left de never-joined, vai ficar assim mesmo. 
-    # if membership.status == "left":
-    #     await context.bot.send_message(
-    #         user_id, "Sua solicitação de entrada no grupo foi enviada!"
-    #     )
-    #     options = [
-    #         [
-    #             InlineKeyboardButton("Yay", callback_data=f"{user_id}?Yay"),
-    #             InlineKeyboardButton("Nay", callback_data=f"{user_id}?Nay"),
-    #         ],
-    #     ]
-    #     reply_markup = InlineKeyboardMarkup(options)
-    #     await context.bot.send_message(
-    #         ADMIN_GROUP_ID,
-    #         f"{update.effective_user.first_name} ({update.effective_user.name}) quer entrar no {group_name}.",
-    #         reply_markup=reply_markup,
-    #     )
-    #     return
-
     await context.bot.send_message(
         user_id,
         "👋 Antes que sua solicitação alcance os administradores, "

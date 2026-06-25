@@ -1,5 +1,4 @@
 import logging
-import asyncio
 from datetime import datetime as dt
 import pytz
 from telegram import (

@@ -39,24 +39,24 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return ConversationHandler.END
 
     context.user_data.clear()
-
-    if membership.status == "left":
-        await context.bot.send_message(
-            user_id, "Sua solicitação de entrada no grupo foi enviada!"
-        )
-        options = [
-            [
-                InlineKeyboardButton("Yay", callback_data=f"{user_id}?Yay"),
-                InlineKeyboardButton("Nay", callback_data=f"{user_id}?Nay"),
-            ],
-        ]
-        reply_markup = InlineKeyboardMarkup(options)
-        await context.bot.send_message(
-            ADMIN_GROUP_ID,
-            f"{update.effective_user.first_name} ({update.effective_user.name}) quer entrar no {group_name}.",
-            reply_markup=reply_markup,
-        )
-        return
+    #como a api do telegram é burra e imbecil e n consegue desambiguar left de never-joined, vai ficar assim mesmo. 
+    # if membership.status == "left":
+    #     await context.bot.send_message(
+    #         user_id, "Sua solicitação de entrada no grupo foi enviada!"
+    #     )
+    #     options = [
+    #         [
+    #             InlineKeyboardButton("Yay", callback_data=f"{user_id}?Yay"),
+    #             InlineKeyboardButton("Nay", callback_data=f"{user_id}?Nay"),
+    #         ],
+    #     ]
+    #     reply_markup = InlineKeyboardMarkup(options)
+    #     await context.bot.send_message(
+    #         ADMIN_GROUP_ID,
+    #         f"{update.effective_user.first_name} ({update.effective_user.name}) quer entrar no {group_name}.",
+    #         reply_markup=reply_markup,
+    #     )
+    #     return
 
     await context.bot.send_message(
         user_id,

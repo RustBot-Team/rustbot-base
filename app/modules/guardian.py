@@ -1,3 +1,4 @@
+import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     ContextTypes,
@@ -11,13 +12,21 @@ from telegram.ext import (
 from app.config import GROUP_ID, ADMIN_GROUP_ID
 from app.modules.questions import Q1, Q2, Q3, Q4, Q5, QUESTIONS
 
+logger = logging.getLogger(__name__)
 
 async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user_id = update.effective_user.id
+    username = update.effective_user.username or "sem username"
     group_data = await context.bot.get_chat(GROUP_ID)
     group_name = group_data.title
     membership = await context.bot.get_chat_member(GROUP_ID, user_id)
+
+    logger.info(
+     "JOIN REQUEST | user_id=%s | username=@%s | status=%s",
+     user_id, username, membership.status
+    )
+
 
     if membership.status == "kicked":
         await context.bot.send_message(

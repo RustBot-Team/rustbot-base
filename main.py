@@ -86,9 +86,6 @@ def main():
 
     logger.info(f"Iniciando Webhook em {webhook_url}")
 
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-
     app.run_webhook(
         listen="0.0.0.0",
         port=PORT,

@@ -14,6 +14,6 @@
 ### Desenvolvedores:
 bagriel01
 
-henriquef
+Henrique-P
 
 #### Versão atual: 1.0 (Alpha)

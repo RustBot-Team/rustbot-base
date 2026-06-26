@@ -6,8 +6,10 @@
 ## Setup:
 
 >1.Crie um arquivo .env com as variáveis necessárias.
->>2.Instale as dependencies: pip install python-telegram-bot python-dotenv pytz (localizado em requirements.txt)
->>>3.Rode com python main.py
+
+>2.Instale as dependencies: pip install python-telegram-bot python-dotenv pytz (localizado em requirements.txt)
+
+>3.Rode com python main.py
 
 ### Desenvolvedores:
 bagriel01

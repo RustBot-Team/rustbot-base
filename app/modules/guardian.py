@@ -1,4 +1,5 @@
 import logging
+from app.modules.doomlist import is_doomed
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     ContextTypes,
@@ -17,8 +18,16 @@ async def join(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user_id = update.effective_user.id
     username = update.effective_user.username or "sem username"
-    group_data = await context.bot.get_chat(GROUP_ID)
+    # group_data = await context.bot.get_chat(GROUP_ID)
     membership = await context.bot.get_chat_member(GROUP_ID, user_id)
+
+    if is_doomed(user_id):
+        logger.warning("DOOM BLOCK | user_id=%s | @%s", user_id, username)
+        await context.bot.send_message(
+            user_id,
+            "Você não pode entrar nesse grupo.",
+        )
+        return ConversationHandler.END
 
     logger.info(
      "JOIN REQUEST | user_id=%s | username=@%s | status=%s",

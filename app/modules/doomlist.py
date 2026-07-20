@@ -48,6 +48,7 @@ def doom_user(user_id: int) -> None:
     logger.info("DOOM | user_id=%s adicionado na doomlist em %s", user_id, today)
 
 async def doom(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    logger.info("DOOM EXECUTADO")
     if update.effective_chat.id != int(ADMIN_GROUP_ID):
         return
     if not context.args:

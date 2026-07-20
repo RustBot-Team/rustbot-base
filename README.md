@@ -16,4 +16,4 @@ bagriel01
 
 Henrique-P
 
-#### Versão atual: 1.0 (Alpha)
+#### Versão atual: 1.1

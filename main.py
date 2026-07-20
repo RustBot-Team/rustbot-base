@@ -17,7 +17,9 @@ from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
 
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo.
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
+from app.config import ADMIN_GROUP_ID
 from app.modules.guardian import adm_button, join, build_join_conversation
+from app.modules.doomlist import doom
 
 # logger ajuda a debugar o bot, caso queira desativar, basta comentar as linhas abaixo
 logging.basicConfig(
@@ -77,7 +79,7 @@ def main():
     app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
     app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
     app.add_handler(build_join_conversation())
-    
+    app.add_handler(CommandHandler("doom", doom, filters=filters.Chat(ADMIN_GROUP_ID)))    
     app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))
     app.add_handler(CallbackQueryHandler(adm_button, pattern=r"^\d+\?(Yay|Nay)$"))
     if not WEBHOOK_URL:

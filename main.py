@@ -15,7 +15,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     filters,
 )
-from app.config import BOT_TOKEN, WEBHOOK_URL, PORT, GROUP_ID
+from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
 
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo.
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
@@ -73,33 +73,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         case "admins_group":
             await query.message.reply_text(ADMINS)
 
-async def abrir_garagem_app(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    botao = InlineKeyboardButton(
-        text="🚗 Abrir Garagem",
-        url=MINI_APP_LINK, 
-    )
-
-    # Envia a mensagem e guarda a referência
-    msg = await update.message.reply_text(
-        "Clique no botão abaixo para abrir sua garagem.",
-        reply_markup=InlineKeyboardMarkup([[botao]]),
-    )
-
-    # Apaga o comando /garagem
-    try:
-        await update.message.delete()
-    except Exception:
-        pass
-
-    # Aguarda 20 segundos
-    await asyncio.sleep(20)
-
-    # Apaga a mensagem do botão
-    try:
-        await msg.delete()
-    except Exception:
-        pass
-
 def main():
     # debuga possíveis ausências de variáveis de ambiente
     if not BOT_TOKEN:
@@ -107,7 +80,6 @@ def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
     app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
-    app.add_handler(CommandHandler("garagem", abrir_garagem_app, filters=filters.Chat(GROUP_ID)))
     app.add_handler(build_join_conversation())
     app.add_handler(CommandHandler("doom", doom, filters=filters.Chat(ADMIN_GROUP_ID)))    
     app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))

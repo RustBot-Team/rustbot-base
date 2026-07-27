@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime as dt
 import pytz
+import asyncio
 from telegram import (
     Update,
     InlineKeyboardButton,
@@ -75,16 +76,27 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def abrir_garagem_app(update: Update, context: ContextTypes.DEFAULT_TYPE):
     botao = InlineKeyboardButton(
         text="🚗 Abrir Garagem",
-        web_app=WebAppInfo(url=MINI_APP_LINK),
+        url=MINI_APP_LINK, 
     )
 
-    await update.message.reply_text(
-        "Clique no botão abaixo para abrir sua garagem:",
+    # Envia a mensagem e guarda a referência
+    msg = await update.message.reply_text(
+        "Clique no botão abaixo para abrir sua garagem.",
         reply_markup=InlineKeyboardMarkup([[botao]]),
     )
 
+    # Apaga o comando /garagem
     try:
         await update.message.delete()
+    except Exception:
+        pass
+
+    # Aguarda 20 segundos
+    await asyncio.sleep(20)
+
+    # Apaga a mensagem do botão
+    try:
+        await msg.delete()
     except Exception:
         pass
 

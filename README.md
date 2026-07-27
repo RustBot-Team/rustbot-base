@@ -1,7 +1,7 @@
 # RustBot 
 
 ## Sobre:
-> O bot gestor do grupo Lasanha Furs, auxiliando aos administradores a manter o grupo seguro contra hackers, spammers e ajudo a fazer a triagem de pessoas que querem ingressar em nosso grupo! 
+> Base do bot gestor do grupo Lasanha Furs, auxiliando aos administradores a manter o grupo seguro contra hackers, spammers e ajudo a fazer a triagem de pessoas que querem ingressar em nosso grupo! 
 
 ## Setup:
 
@@ -11,7 +11,7 @@
 
 >3.Rode com python main.py
 
-### Desenvolvedores:
+### Desenvolvedores da Base:
 bagriel01
 
 Henrique-P

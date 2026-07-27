@@ -15,7 +15,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     filters,
 )
-from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
+from app.config import BOT_TOKEN, WEBHOOK_URL, PORT, GROUP_ID
 
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo.
 from app.messages import WELCOME, ABOUT, RULES, ADMINS

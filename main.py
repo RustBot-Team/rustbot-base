@@ -15,7 +15,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     filters,
 )
-from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
+from app.config import BOT_TOKEN, WEBHOOK_URL, PORT, MAIN_GROUP
 
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo.
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
@@ -107,7 +107,7 @@ def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
     app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
-    app.add_handler(CommandHandler("garagem", abrir_garagem_app, filters=filters.ChatType.PRIVATE))
+    app.add_handler(CommandHandler("garagem", abrir_garagem_app, filters=filters.Chat(MAIN_GROUP)))
     app.add_handler(build_join_conversation())
     app.add_handler(CommandHandler("doom", doom, filters=filters.Chat(ADMIN_GROUP_ID)))    
     app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))

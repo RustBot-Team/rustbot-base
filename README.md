@@ -16,4 +16,10 @@ bagriel01
 
 Henrique-P
 
-#### Versão atual: 1.1
+
+### Desenvolvedores do Frontend & API:
+doges
+
+Henrique-P
+
+#### Versão atual: 2.0

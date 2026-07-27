@@ -5,6 +5,7 @@ from telegram import (
     Update,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    WebAppInfo,
 )
 from telegram.ext import (
     ApplicationBuilder,
@@ -28,7 +29,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-MINI_APP_LINK = "https://t.me/LF_RustBot/garagem"
+MINI_APP_LINK = "https://rustbot.guaxinim.gay/"
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -72,20 +73,20 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(ADMINS)
 
 async def abrir_garagem_app(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    botao = InlineKeyboardButton(text="🚗 Garagem", url=MINI_APP_LINK)
+    botao = InlineKeyboardButton(
+        text="🚗 Abrir Garagem",
+        web_app=WebAppInfo(url=MINI_APP_LINK),
+    )
 
     await update.message.reply_text(
-        "‌",
+        "Clique no botão abaixo para abrir sua garagem:",
         reply_markup=InlineKeyboardMarkup([[botao]]),
     )
 
     try:
-        await context.bot.delete_message(
-            chat_id=update.effective_chat.id,
-            message_id=update.message.message_id,
-        )
-    except Exception:  # noqa: S110
-        pass  # bot sem permissão de apagar, ignora silenciosamente
+        await update.message.delete()
+    except Exception:
+        pass
 
 def main():
     # debuga possíveis ausências de variáveis de ambiente

@@ -28,6 +28,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+MINI_APP_LINK = "https://t.me/LF_RustBot/garagem"
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -48,7 +49,7 @@ async def ping(update: Update, context: ContextTypes.DEFAULT_TYPE):
     tz = pytz.timezone("America/Sao_Paulo")
     now = dt.now(tz)
     await update.message.reply_text(
-        f"Bot está online, Data: {now.strftime('%d/%m/%Y %H:%M')} (Horário de Brasília). Versão atual do bot é 1.1"
+        f"Bot está online, Data: {now.strftime('%d/%m/%Y %H:%M')} (Horário de Brasília). Versão atual do bot é 2.0"
     )
 
 
@@ -70,6 +71,21 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         case "admins_group":
             await query.message.reply_text(ADMINS)
 
+async def abrir_garagem_app(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    botao = InlineKeyboardButton(text="🚗 Garagem", url=MINI_APP_LINK)
+
+    await update.message.reply_text(
+        "‌",
+        reply_markup=InlineKeyboardMarkup([[botao]]),
+    )
+
+    try:
+        await context.bot.delete_message(
+            chat_id=update.effective_chat.id,
+            message_id=update.message.message_id,
+        )
+    except Exception:  # noqa: S110
+        pass  # bot sem permissão de apagar, ignora silenciosamente
 
 def main():
     # debuga possíveis ausências de variáveis de ambiente
@@ -78,6 +94,7 @@ def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start, filters=filters.ChatType.PRIVATE))
     app.add_handler(CommandHandler("ping", ping, filters=filters.ChatType.PRIVATE))
+    app.add_handler(CommandHandler("garagem", abrir_garagem_app, filters=filters.ChatType.PRIVATE))
     app.add_handler(build_join_conversation())
     app.add_handler(CommandHandler("doom", doom, filters=filters.Chat(ADMIN_GROUP_ID)))    
     app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))

@@ -15,7 +15,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     filters,
 )
-from app.config import BOT_TOKEN, WEBHOOK_URL, PORT, GROUP_ID
+from app.config import BOT_TOKEN, WEBHOOK_URL, PORT
 
 # As mensagens do bot foram adicionadas em um dicionário para o código ficar mais limpo.
 from app.messages import WELCOME, ABOUT, RULES, ADMINS
@@ -86,7 +86,7 @@ def main():
     app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))
     app.add_handler(CallbackQueryHandler(adm_button, pattern=r"^\d+\?(Yay|Nay)$"))
     app.add_handler(CommandHandler("garagem", garagem_command))
-    app.add_handler(CallbackQueryHandler(abrir_garagem_callback, pattern=r"^abrir_garagem\?\d+$", filters=filters.Chat(GROUP_ID)))
+    app.add_handler(CallbackQueryHandler(abrir_garagem_callback, pattern=r"^abrir_garagem\?\d+$"))
     if not WEBHOOK_URL:
         logger.warning("Polling mode.")
         app.run_polling()

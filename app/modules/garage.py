@@ -35,7 +35,7 @@ async def garagem_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     try:
         msg = await comando_msg.reply_text(
-            "🚗 Clique no botão abaixo para abrir sua garagem.",
+            "Clique no botão abaixo para abrir a garagem do grupo",
             reply_markup=botao,
         )
 

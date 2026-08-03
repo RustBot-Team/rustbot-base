@@ -86,7 +86,6 @@ def main():
     app.add_handler(CallbackQueryHandler(button_handler, pattern=r"^(about|rules|admins)_group$"))
     app.add_handler(CallbackQueryHandler(adm_button, pattern=r"^\d+\?(Yay|Nay)$"))
     app.add_handler(CommandHandler("garagem", garagem_command))
-    app.add_handler(CallbackQueryHandler(abrir_garagem_callback, pattern=r"^abrir_garagem\?\d+$"))
     if not WEBHOOK_URL:
         logger.warning("Polling mode.")
         app.run_polling()

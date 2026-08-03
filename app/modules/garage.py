@@ -1,42 +1,56 @@
+import logging
+
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
-import logging
-from app.config import GROUP_ID
 
-MINI_APP_LINK = f"https://t.me/LF_RustBot/garagem"
+from app.config import GROUP_ID
 
 logger = logging.getLogger(__name__)
 
+MINI_APP_LINK = "https://t.me/LF_RustBot/garagem"
+
+
+async def _apagar_mensagem(context: ContextTypes.DEFAULT_TYPE):
+    job = context.job
+    try:
+        await context.bot.delete_message(chat_id=job.chat_id, message_id=job.data["message_id"])
+    except Exception:
+        logger.warning(
+            "GARAGEM AUTO-DELETE FALHOU | chat_id=%s | msg_id=%s",
+            job.chat_id, job.data["message_id"],
+        )
+
+
 async def garagem_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+    chat_id = update.effective_chat.id
     comando_msg_id = update.message.message_id
 
     botao = InlineKeyboardMarkup(
-        [[InlineKeyboardButton("🚗 Abrir Garagem", callback_data=f"abrir_garagem?{comando_msg_id}")]]
+        [[InlineKeyboardButton("🚗 Abrir Garagem", url=MINI_APP_LINK)]]
     )
 
-    await update.message.reply_text(
-        "Clique pra abrir a garagem do grupo:",
-        reply_markup=botao,
-    )
-
-
-async def abrir_garagem_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    query = update.callback_query
-    chat_id = update.effective_chat.id
-    if str(chat_id) != str(GROUP_ID):
-        await query.answer("⚠️ Esse botão só funciona no grupo.")
-        logger.warning(
-            "GARAGEM CALLBACK | bloqueado fora do grupo | chat_id=%s", chat_id,
+    try:
+        msg = await update.message.reply_text(
+            "🚗 Clica pra abrir sua garagem:",
+            reply_markup=botao,
         )
+        logger.info("GARAGEM CMD | user_id=%s | chat_id=%s", user.id, chat_id)
+    except Exception:
+        logger.exception("GARAGEM CMD FALHOU | user_id=%s | chat_id=%s", user.id, chat_id)
         return
 
-    comando_msg_id = int(query.data.split("?")[1])
-    botao_msg_id = query.message.message_id
+    try:
+        await context.bot.delete_message(chat_id=chat_id, message_id=comando_msg_id)
+    except Exception:
+        logger.warning(
+            "GARAGEM DELETE FALHOU | chat_id=%s | msg_id=%s | (provável falta de permissão de admin)",
+            chat_id, comando_msg_id,
+        )
 
-    await query.answer(url=MINI_APP_LINK)
-
-    for msg_id in (comando_msg_id, botao_msg_id):
-        try:
-            await context.bot.delete_message(chat_id=chat_id, message_id=msg_id)
-        except Exception:
-            pass  # já apagada ou sem permissão
+    context.job_queue.run_once(
+        _apagar_mensagem,
+        when=15,
+        chat_id=chat_id,
+        data={"message_id": msg.message_id},
+    )

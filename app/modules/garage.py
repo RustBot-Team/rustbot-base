@@ -1,5 +1,5 @@
 import logging
-
+from time import time
 from telegram import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -45,6 +45,12 @@ async def garagem_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "🚗 Clica pra abrir sua garagem:",
             reply_markup=botao,
         )
+        context.bot_data[user.id] = {
+        "chat_id": chat_id,
+        "message_id": msg.message_id,
+        "created_at": time(),
+}
+        context.bot_data[(chat_id, user.id)] = msg.message_id
         logger.info("GARAGEM CMD | user_id=%s | chat_id=%s", user.id, chat_id)
     except Exception:
         logger.exception("GARAGEM CMD FALHOU | user_id=%s | chat_id=%s", user.id, chat_id)

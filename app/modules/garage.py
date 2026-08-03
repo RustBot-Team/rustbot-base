@@ -1,6 +1,11 @@
 import logging
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Update,
+    WebAppInfo,
+)
 from telegram.ext import ContextTypes
 
 from app.config import GROUP_ID
@@ -27,7 +32,12 @@ async def garagem_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     comando_msg_id = update.message.message_id
 
     botao = InlineKeyboardMarkup(
-        [[InlineKeyboardButton("🚗 Abrir Garagem", url=MINI_APP_LINK)]]
+        [[
+            InlineKeyboardButton(
+                "🚗 Abrir Garagem",
+                web_app=WebAppInfo(url=MINI_APP_LINK),
+            )
+        ]]
     )
 
     try:
@@ -47,10 +57,3 @@ async def garagem_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "GARAGEM DELETE FALHOU | chat_id=%s | msg_id=%s | (provável falta de permissão de admin)",
             chat_id, comando_msg_id,
         )
-
-    context.job_queue.run_once(
-        _apagar_mensagem,
-        when=15,
-        chat_id=chat_id,
-        data={"message_id": msg.message_id},
-    )

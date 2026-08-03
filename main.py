@@ -22,7 +22,7 @@ from app.messages import WELCOME, ABOUT, RULES, ADMINS
 from app.config import ADMIN_GROUP_ID
 from app.modules.guardian import adm_button, join, build_join_conversation
 from app.modules.doomlist import doom
-from app.modules.garage import garagem_command, abrir_garagem_callback
+from app.modules.garage import garagem_command
 
 # logger ajuda a debugar o bot, caso queira desativar, basta comentar as linhas abaixo
 logging.basicConfig(

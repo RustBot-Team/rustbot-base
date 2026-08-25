@@ -1,7 +1,7 @@
 Q1, Q2, Q3, Q4, Q5 = range(5)
 
 QUESTIONS = {
-    Q1: "1️⃣ *Como você encontrou o grupo?* Foi indicado por alguém?",
+    Q1: "1️⃣ *Como você encontrou o grupo?* Se foi indicador por alguém, mencione o nome.",
 
     Q2: (
         "2️⃣ *Qual sua relação com o mundo automotivo?*\n"

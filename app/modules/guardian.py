@@ -90,7 +90,7 @@ async def handle_q5(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"👤 *Usuário:* {user.first_name} ({username})\n"
         f"🆔 *ID:* `{user.id}`\n\n"
         f"━━━━━━━━━━━━━━━━━━━━━\n"
-        f"*1. Como encontrou o grupo?*\n{answers.get('q1', '—')}\n\n"
+        f"[*1. Como encontrou o grupo?*]\n{answers.get('q1', '—')}\n\n"
         f"*2. Relação com o mundo automotivo?*\n{answers.get('q2', '—')}\n\n"
         f"*3. Tem carro ou moto?*\n{answers.get('q3', '—')}\n\n"
         f"*4. Aceitou as regras?*\n{answers.get('q4', '—')}\n\n"
